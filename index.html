@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dativ und Akkusativ – Kartenspiel A2.1</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f3ee;--sf:#fff;--tx:#1f2a37;--mu:#6b7280;--bd:#d9d4ca;--pr:#1d5fa8;--dat:#bfe3c6;--datb:#5aa86b;--akk:#fbd3c4;--akkb:#e0825f;--ne:#dbe8f6;--ok:#1b7f3b;--no:#b42318}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181d;--sf:#1e242b;--tx:#e8ecf0;--mu:#9aa5b1;--bd:#38414b;--pr:#6fb0f0;--dat:#27513a;--datb:#5aa86b;--akk:#5a3328;--akkb:#e0825f;--ne:#263a52;--ok:#6fd38c;--no:#f08a80}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:.2rem 0}
+.sub{color:var(--mu);margin:0 0 12px;font-size:.95rem}
+.tabs,.lv{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:10px;padding:8px 14px}
+button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+button.main{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:.85rem;margin:8px 0}
+.tag{padding:2px 10px;border-radius:6px;border:1px solid var(--bd)}
+.d{background:var(--dat)}.a{background:var(--akk)}.n{background:var(--ne)}
+.panel{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-top:10px}
+.stat{display:flex;justify-content:space-between;color:var(--mu);font-size:.9rem}
+.task{font-size:1.05rem;margin:8px 0}
+.zone{min-height:74px;border:2px dashed var(--bd);border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.card{font-family:Caveat,"Segoe Print","Bradley Hand",cursive;font-size:1.5rem;font-weight:700;padding:6px 14px;border-radius:8px;border:2px solid var(--bd);background:var(--ne);color:var(--tx);box-shadow:0 2px 0 var(--bd);user-select:none}
+.card:nth-child(odd){transform:rotate(-1.2deg)}.card:nth-child(even){transform:rotate(1deg)}
+.card.d{background:var(--dat);border-color:var(--datb)}.card.a{background:var(--akk);border-color:var(--akkb)}
+.card.sel{outline:3px solid var(--pr)}
+.fb{min-height:1.6em;font-weight:600;margin:8px 0}
+.ok{color:var(--ok)}.no{color:var(--no)}
+.tip{background:var(--ne);border-radius:10px;padding:10px 12px;font-size:.92rem;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opts button{text-align:left;font-size:1.05rem}
+.opts button.right{background:var(--dat);border-color:var(--datb)}
+.opts button.wrong{background:var(--akk);border-color:var(--akkb)}
+.end{text-align:center;padding:20px}.end b{font-size:2rem;display:block}
+.inp{font-family:Caveat,"Segoe Print","Bradley Hand",cursive;font-size:1.4rem;font-weight:700;width:10.5em;max-width:100%;padding:4px 10px;border:2px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx)}
+.inp.d{background:var(--dat);border-color:var(--datb)}.inp.a{background:var(--akk);border-color:var(--akkb)}.inp.bad{border-color:var(--no);text-decoration:line-through}
+</style></head><body><main>
+<h1>Verben mit Dativ und Akkusativ</h1>
+<p class="sub">A2.1 · Baue Sätze wie auf dem Arbeitsblatt und überprüfe dich selbst.</p>
+<div class="legend"><span class="tag n">Subjekt / Verb</span><span class="tag d">Dativ (Wem?)</span><span class="tag a">Akkusativ (Was? / Wen?)</span></div>
+<div class="tabs" id="tabs"></div>
+<div class="lv" id="lv"></div>
+<div class="panel" id="game"></div>
+</main>
+<script>
+const P=(l,...p)=>({l,p});
+const S=[
+P(1,"s:Ich","v:schreibe","d:meinem Chef","a:eine E-Mail."),
+P(1,"s:Ich","v:gebe","d:meiner Schwester","a:das Buch."),
+P(1,"s:Er","v:bringt","d:dem Kind","a:einen Kuchen."),
+P(1,"s:Wir","v:kaufen","d:unserer Mutter","a:Blumen."),
+P(1,"s:Sie","v:zeigt","d:dem Lehrer","a:die Hausaufgabe."),
+P(1,"s:Ich","v:mache","d:meinen Eltern","a:einen Kaffee."),
+P(1,"s:Du","v:schenkst","d:deinem Freund","a:ein Buch."),
+P(1,"s:Sie","v:leiht","d:ihrem Bruder","a:das Fahrrad."),
+P(2,"s:Ich","v:schreibe","d:ihm","a:eine E-Mail."),
+P(2,"s:Ich","v:gebe","d:ihr","a:das Buch."),
+P(2,"s:Er","v:bringt","d:ihm","a:einen Kuchen."),
+P(2,"s:Wir","v:kaufen","d:ihr","a:Blumen."),
+P(2,"s:Sie","v:zeigt","d:ihm","a:die Hausaufgabe."),
+P(2,"s:Ich","v:mache","d:ihnen","a:einen Kaffee."),
+P(2,"s:Er","v:erklärt","d:uns","a:die Grammatik."),
+P(2,"s:Ich","v:schicke","d:dir","a:eine Nachricht."),
+P(2,"s:Wir","v:empfehlen","d:euch","a:das Restaurant."),
+P(3,"s:Ich","v:schreibe","a:sie","d:ihm."),
+P(3,"s:Ich","v:gebe","a:es","d:ihr."),
+P(3,"s:Er","v:bringt","a:ihn","d:ihm."),
+P(3,"s:Wir","v:kaufen","a:sie","d:ihr."),
+P(3,"s:Sie","v:zeigt","a:sie","d:ihm."),
+P(3,"s:Ich","v:mache","a:ihn","d:ihnen."),
+P(3,"s:Ich","v:schicke","a:sie","d:dir.")
+];
+const TIPS={1:"Nomen: erst Dativ (Person), dann Akkusativ (Sache).",2:"Pronomen steht vor dem Nomen: Ich schreibe ihm eine E-Mail.",3:"Zwei Pronomen: erst Akkusativ, dann Dativ: Ich schreibe sie ihm.",0:"Subjekt, Verb, dann die Ergänzungen. Pronomen stehen vor Nomen; bei zwei Pronomen: Akkusativ vor Dativ."};
+const GAP=[
+["Ich kaufe ___ Freundin ein Geschenk.",["meiner","meine","meinen"],0,"Wem? Dativ feminin: meiner."],
+["Er zeigt ___ Kind das Foto.",["dem","das","den"],0,"Wem? Dativ neutrum: dem Kind."],
+["Sie bringt dem Gast ___ Kaffee.",["einen","einem","einer"],0,"Was? Akkusativ maskulin: einen Kaffee."],
+["Anna hat Geburtstag. Ich schreibe ___ eine SMS.",["ihr","sie","ihm"],0,"Wem? Dativ feminin: ihr."],
+["Das Buch? Ich gebe ___ dir morgen.",["es","ihm","er"],0,"Das Buch ist Akkusativ, neutrum: es. Und: Akkusativ vor Dativ!"],
+["Die Blumen? Ich kaufe ___ meiner Oma.",["sie","ihr","ihnen"],0,"Akkusativ Plural: sie. Reihenfolge: sie vor meiner Oma/ihr."],
+["Der Kuchen? Er bringt ___ den Kindern.",["ihn","ihm","er"],0,"Akkusativ maskulin: ihn."],
+["Wir machen ___ Eltern einen Tee.",["unseren","unsere","unserem"],0,"Wem? Dativ Plural: unseren Eltern."],
+["Ich erkläre ___ die Regel. (du)",["dir","dich","du"],0,"Wem? Dativ: dir."],
+["Mein Bruder hat Geburtstag. Ich schenke ___ ein Buch.",["ihm","ihn","er"],0,"Wem? Dativ maskulin: ihm."]
+];
+const L={d:"Dativ",a:"Akkusativ"};
+const DK=[
+["Ich schreibe",["mein Chef","d","meinem Chef"],["eine E-Mail","a","eine E-Mail"]],
+["Ich gebe",["meine Schwester","d","meiner Schwester"],["das Buch","a","das Buch"]],
+["Er bringt",["das Kind","d","dem Kind"],["ein Kuchen","a","einen Kuchen"]],
+["Wir kaufen",["unsere Mutter","d","unserer Mutter"],["die Blumen","a","die Blumen"]],
+["Sie zeigt",["der Lehrer","d","dem Lehrer"],["die Hausaufgabe","a","die Hausaufgabe"]],
+["Ich mache",["meine Eltern","d","meinen Eltern"],["ein Kaffee","a","einen Kaffee"]],
+["Du schenkst",["dein Freund","d","deinem Freund"],["ein Buch","a","ein Buch"]],
+["Sie leiht",["ihr Bruder","d","ihrem Bruder"],["das Fahrrad","a","das Fahrrad"]],
+["Er erklärt",["die Kinder","d","den Kindern"],["eine Regel","a","eine Regel"]],
+["Ich schicke",["mein Freund","d","meinem Freund"],["ein Brief","a","einen Brief"]],
+["Wir zeigen",["der Gast","d","dem Gast"],["die Stadt","a","die Stadt"]],
+["Er bringt",["die Frau","d","der Frau"],["ein Tee","a","einen Tee"]]
+];
+const DTIP="Frage: Wem? = Dativ (meist die Person). Was? / Wen? = Akkusativ (meist die Sache). Achtung: Nur maskulin ändert sich im Akkusativ (der → den, ein → einen). Im Dativ ändern sich alle Genera, im Plural kommt oft ein -n dazu.";
+let vals=[],bad=[];
+let mode="build",lvl=0,score=0,tot=0,i=0,pool=[],ans=[],cur=null,done=false,marks={},order=[];
+const $=id=>document.getElementById(id);
+const sh=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const pr=s=>{const[c,...t]=s.split(":");return{c,t:t.join(":")}};
+function setup(){
+ $("tabs").innerHTML=[["build","Sätze bauen"],["case","Fälle markieren"],["dek","Artikel ergänzen"],["gap","Lückentext"]].map(([k,n])=>`<button class="${mode==k?"on":""}" data-m="${k}">${n}</button>`).join("");
+ $("lv").innerHTML=mode=="gap"||mode=="dek"?"":[[0,"Alle"],[1,"Stufe 1: Nomen"],[2,"Stufe 2: Pronomen + Nomen"],[3,"Stufe 3: zwei Pronomen"]].map(([k,n])=>`<button class="${lvl==k?"on":""}" data-l="${k}">${n}</button>`).join("");
+ score=0;tot=0;i=0;
+ order=mode=="gap"?sh(GAP.map((_,k)=>k)):mode=="dek"?sh(DK):sh(S.filter(s=>!lvl||s.l==lvl));
+ next();
+}
+function next(){
+ done=false;
+ if(i>=order.length){return end()}
+ if(mode=="gap"){render();return}
+ if(mode=="dek"){cur=order[i];vals=[];bad=[];render();return}
+ cur=order[i];
+ const cards=cur.p.map((s,k)=>({...pr(s),id:k}));
+ pool=sh(cards);if(pool.every((c,k)=>c.id==k))pool=pool.reverse();
+ ans=[];marks={};render();
+}
+function head(){return `<div class="stat"><span>Aufgabe ${i+1} / ${order.length}</span><span>Punkte: ${score} / ${tot}</span></div>`}
+function render(){
+ const g=$("game");
+ if(mode=="build"){
+  g.innerHTML=head()+`<p class="task">Lege die Karten in die richtige Reihenfolge.</p>
+  <div class="zone" id="ans">${ans.map(c=>`<span class="card ${done?c.c:""}" data-a="${c.id}">${c.t}</span>`).join("")||'<span style="color:var(--mu)">Tippe auf die Karten unten …</span>'}</div>
+  <div class="zone" style="border-style:solid">${pool.map(c=>`<span class="card" data-p="${c.id}">${c.t}</span>`).join("")}</div>
+  <div class="fb" id="fb"></div><div id="tip"></div>
+  <div class="row"><button class="main" data-x="chk">Überprüfen</button><button data-x="hint">Tipp</button><button data-x="sol">Lösung</button><button data-x="shuf">Mischen</button><button data-x="nxt">Weiter ›</button></div>`;
+ } else if(mode=="case"){
+  g.innerHTML=head()+`<p class="task">Tippe auf die Satzteile: einmal = Dativ, zweimal = Akkusativ, dreimal = löschen.</p>
+  <div class="zone">${cur.p.map((s,k)=>{const x=pr(s);const m=marks[k];const cl=done?x.c:(m||"");
+   return x.c=="s"||x.c=="v"?`<span class="card n">${x.t}</span>`:`<span class="card ${cl}" data-c="${k}">${x.t.replace(/\.$/,"")}${m&&!done?` · ${L[m][0]}`:""}</span>`}).join("")}</div>
+  <div class="fb" id="fb"></div><div id="tip"></div>
+  <div class="row"><button class="main" data-x="chk">Überprüfen</button><button data-x="hint">Tipp</button><button data-x="nxt">Weiter ›</button></div>`;
+ } else if(mode=="dek"){
+  g.innerHTML=head()+`<p class="task">Die Wörter in Klammern stehen im Nominativ. Schreibe sie in der richtigen Form (Dativ oder Akkusativ) in die Lücken.</p>
+  <div class="zone" style="gap:14px;align-items:flex-end"><span class="card n">${cur[0]}</span>${cur.slice(1).map((x,k)=>`<span style="display:inline-flex;flex-direction:column;gap:4px"><span style="color:var(--mu);font-size:.9rem">(${x[0]})</span><input class="inp ${done?x[1]:""} ${done&&bad[k]?"bad":""}" id="in${k}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${vals[k]||""}" ${done?"disabled":""}></span>`).join("")}<span class="task">.</span></div>
+  <div class="fb" id="fb"></div><div id="tip"></div>
+  <div class="row"><button class="main" data-x="chk">Überprüfen</button><button data-x="hint">Tipp</button><button data-x="nxt">Weiter ›</button></div>`;
+ } else {
+  const q=GAP[order[i]];cur=q;
+  g.innerHTML=head()+`<p class="task" style="font-size:1.3rem">${q[0].replace("___","<b>_____</b>")}</p>
+  <div class="opts">${sh(q[1].map((t,k)=>[t,k])).map(([t,k])=>`<button data-g="${k}">${t}</button>`).join("")}</div>
+  <div class="fb" id="fb"></div><div id="tip"></div><div class="row"><button data-x="nxt">Weiter ›</button></div>`;
+ }
+}
+function end(){
+ const pc=tot?Math.round(100*score/tot):0;
+ $("game").innerHTML=`<div class="end"><b>${score} / ${tot}</b><p>${pc>=80?"Sehr gut! 🎉":pc>=50?"Gut gemacht, übe noch ein bisschen.":"Weiter üben – du schaffst das!"}</p><button class="main" data-x="again">Nochmal spielen</button></div>`;
+}
+function fb(t,ok){const f=$("fb");if(f){f.textContent=t;f.className="fb "+(ok?"ok":"no")}}
+function tipTxt(t){const e=$("tip");if(e)e.innerHTML=t?`<div class="tip">${t}</div>`:""}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-m],[data-l],[data-p],[data-a],[data-c],[data-g],[data-x]");if(!t)return;
+ const d=t.dataset;
+ if(d.m){mode=d.m;return setup()}
+ if(d.l!==undefined){lvl=+d.l;return setup()}
+ if(d.x=="again")return setup();
+ if(d.p!==undefined&&!done){const k=pool.findIndex(c=>c.id==d.p);ans.push(pool.splice(k,1)[0]);return render()}
+ if(d.a!==undefined&&!done){const k=ans.findIndex(c=>c.id==d.a);pool.push(ans.splice(k,1)[0]);return render()}
+ if(d.c!==undefined&&!done){const m=marks[d.c];marks[d.c]=!m?"d":m=="d"?"a":undefined;return render()}
+ if(d.g!==undefined&&!done){
+  done=true;tot++;const q=cur,ok=+d.g==q[2];if(ok)score++;
+  document.querySelectorAll("[data-g]").forEach(b=>{b.disabled=true;if(+b.dataset.g==q[2])b.classList.add("right");else if(b===t)b.classList.add("wrong")});
+  fb(ok?"Richtig! ✓":"Leider falsch.",ok);tipTxt(q[3]);return;
+ }
+ if(d.x=="nxt"){if(!done&&mode!="gap"&&tot<=i)tot++;if(mode=="gap"&&!done)tot++;i++;return next()}
+ if(d.x=="hint")return tipTxt(mode=="dek"?DTIP:TIPS[cur.l||0]);
+ if(d.x=="shuf"&&!done){pool=sh(pool.concat(ans));ans=[];return render()}
+ if(d.x=="sol"&&!done){done=true;tot++;ans=cur.p.map((s,k)=>({...pr(s),id:k}));pool=[];render();fb("Lösung: "+ans.map(c=>c.t).join(" "),false);return tipTxt(TIPS[cur.l])}
+ if(d.x=="chk"&&!done){
+  if(mode=="build"){
+   const ok=ans.length==cur.p.length&&ans.every((c,k)=>c.id==k);
+   if(ok){done=true;tot++;score++;render();fb("Richtig! ✓ Dativ = grün, Akkusativ = rot.",true);tipTxt(TIPS[cur.l])}
+   else{fb(ans.length<cur.p.length?"Es fehlen noch Karten.":"Noch nicht richtig. Versuche es noch einmal!",false)}
+  } else if(mode=="dek"){
+   vals=cur.slice(1).map((x,k)=>$("in"+k).value.trim().replace(/\s+/g," "));
+   if(vals.some(v=>!v))return fb("Bitte fülle beide Lücken aus.",false);
+   const rs=cur.slice(1).map((x,k)=>vals[k].toLowerCase()==x[2].toLowerCase());
+   done=true;tot++;const ok=rs.every(Boolean);if(ok)score++;bad=rs.map(r=>!r);render();
+   fb(ok?"Richtig! ✓":"Nicht ganz. Schau dir die Lösung an:",ok);
+   tipTxt(cur.slice(1).map(x=>`<b>${x[2]}</b> (${x[1]=="d"?"Dativ":"Akkusativ"})`).join(" · ")+"<br>"+TIPS[1]);
+  } else {
+   let ok=true;cur.p.forEach((s,k)=>{const x=pr(s);if(x.c=="d"||x.c=="a")if(marks[k]!=x.c)ok=false});
+   done=true;tot++;if(ok)score++;render();fb(ok?"Richtig! ✓":"Nicht ganz. So ist es richtig:",ok);
+   tipTxt(cur.p.map(s=>pr(s).t).join(" ")+"<br>"+TIPS[cur.l]);
+  }
+ }
+});
+setup();
+</script></body></html>
